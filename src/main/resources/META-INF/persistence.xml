@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd"
+             version="3.0">
+
+    <persistence-unit name="TechMartPU" transaction-type="JTA">
+
+        <jta-data-source>jdbc/TechMartDS</jta-data-source>
+
+        <class>com.techmart.entity.User</class>
+        <class>com.techmart.entity.Address</class>
+        <class>com.techmart.entity.Category</class>
+        <class>com.techmart.entity.Product</class>
+        <class>com.techmart.entity.Warehouse</class>
+        <class>com.techmart.entity.Inventory</class>
+        <class>com.techmart.entity.InventoryLog</class>
+        <class>com.techmart.entity.ShoppingSession</class>
+        <class>com.techmart.entity.CartItem</class>
+        <class>com.techmart.entity.Order</class>
+        <class>com.techmart.entity.OrderItem</class>
+        <class>com.techmart.entity.JmsMessage</class>
+        <class>com.techmart.entity.Notification</class>
+        <class>com.techmart.entity.PerformanceMetric</class>
+
+        <exclude-unlisted-classes>false</exclude-unlisted-classes>
+
+        <properties>
+            <property name="jakarta.persistence.schema-generation.database.action" value="none"/>
+
+            <property name="eclipselink.logging.level.sql" value="FINE"/>
+            <property name="eclipselink.logging.parameters" value="true"/>
+            <property name="eclipselink.cache.shared.default" value="false"/>
+
+            <property name="eclipselink.connection-pool.default.max" value="50"/>
+            <property name="eclipselink.connection-pool.default.min" value="5"/>
+
+            <property name="eclipselink.jdbc.batch-writing" value="JDBC"/>
+            <property name="eclipselink.jdbc.batch-writing.size" value="1000"/>
+
+            <property name="eclipselink.jdbc.cache-statements" value="true"/>
+            <property name="eclipselink.jdbc.cache-statements.size" value="50"/>
+
+            <property name="jakarta.persistence.sharedCache.mode" value="NONE"/>
+
+            <property name="eclipselink.jdbc.timezone" value="UTC"/>
+        </properties>
+    </persistence-unit>
+</persistence>
