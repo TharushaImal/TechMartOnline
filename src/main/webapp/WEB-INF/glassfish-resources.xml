@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE resources PUBLIC
+        "-//GlassFish.org//DTD GlassFish Application Server 3.1 Resource Definitions//EN"
+        "http://glassfish.org/dtds/glassfish-resources_1_5.dtd">
+
+<resources>
+
+    <jdbc-connection-pool
+            name="TechMartPool"
+            res-type="javax.sql.DataSource"
+            datasource-classname="com.mysql.cj.jdbc.MysqlDataSource"
+            pool-resize-quantity="2"
+            steady-pool-size="5"
+            max-pool-size="50"
+            max-wait-time-in-millis="60000"
+            idle-timeout-in-seconds="300"
+            is-connection-validation-required="true"
+            connection-validation-method="auto-commit"
+            fail-all-connections="false">
+
+        <property name="serverName" value="localhost"/>
+        <property name="port" value="3306"/>
+        <property name="databaseName" value="techmart_online"/>
+        <property name="user" value="root"/>
+        <property name="password" value="Tharusha2002"/>
+        <property name="useSSL" value="false"/>
+        <property name="allowPublicKeyRetrieval" value="true"/>
+        <property name="serverTimezone" value="UTC"/>
+        <property name="cachePrepStmts" value="true"/>
+        <property name="prepStmtCacheSize" value="250"/>
+        <property name="prepStmtCacheSqlLimit" value="2048"/>
+    </jdbc-connection-pool>
+
+    <jdbc-resource
+            jndi-name="jdbc/TechMartDS"
+            pool-name="TechMartPool"
+            enabled="true"/>
+
+    <jms-resource
+            jndi-name="jms/TechMartConnectionFactory"
+            res-type="jakarta.jms.ConnectionFactory"
+            enabled="true">
+        <property name="MaxPoolSize" value="32"/>
+    </jms-resource>
+
+    <jms-resource
+            jndi-name="jms/OrderQueue"
+            res-type="jakarta.jms.Queue"
+            enabled="true">
+        <property name="Name" value="OrderQueue"/>
+    </jms-resource>
+
+    <jms-resource
+            jndi-name="jms/InventoryTopic"
+            res-type="jakarta.jms.Topic"
+            enabled="true">
+        <property name="Name" value="InventoryTopic"/>
+    </jms-resource>
+
+</resources>
