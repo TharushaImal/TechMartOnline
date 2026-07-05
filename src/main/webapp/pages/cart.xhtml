@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+
+<h:head>
+    <title>TechMart — Your Cart</title>
+    <style>
+        body {
+            font-family: Calibri, Arial, sans-serif;
+            margin: 0;
+            background: #f5f5f5;
+        }
+
+        .navbar {
+            background: #2c3e50;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar h2 {
+            margin: 0;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .cart-table {
+            width: 100%;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .cart-table th {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: normal;
+        }
+
+        .cart-table td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .qty-input {
+            width: 60px;
+            padding: 5px;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .btn-remove {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-update {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .summary-box {
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .summary-row.total {
+            font-size: 20px;
+            font-weight: bold;
+            color: #e74c3c;
+            border-bottom: none;
+        }
+
+        .btn-checkout {
+            width: 100%;
+            padding: 15px;
+            background: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 60px;
+            color: #999;
+        }
+    </style>
+</h:head>
+
+<h:body>
+
+    <div class="navbar">
+        <h2>🛒 TechMart Online</h2>
+        <div>
+            <h:link value="← Continue Shopping" outcome="/index"/>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2 style="color:#2c3e50">Your Cart
+            <span style="font-size:16px;font-weight:normal;color:#999">
+                (#{cartController.itemCount} items)
+            </span>
+        </h2>
+
+        <!-- Empty Cart State -->
+        <h:panelGroup rendered="#{cartController.cartEmpty}">
+            <div class="empty-cart">
+                <div style="font-size:60px">🛒</div>
+                <h3>Your cart is empty</h3>
+                <p>Looks like you haven't added anything yet!</p>
+                <h:link value="Browse Products" outcome="/index"
+                        style="color:#3498db;font-size:16px"/>
+            </div>
+        </h:panelGroup>
+
+        <!-- Cart Items Table -->
+        <h:panelGroup rendered="#{!cartController.cartEmpty}">
+            <h:form id="cartForm">
+                <table class="cart-table">
+                    <tr>
+                        <th>Product</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Subtotal</th>
+                        <th>Action</th>
+                    </tr>
+                    <ui:repeat value="#{cartController.cartItems}" var="item">
+                        <tr>
+                            <td>
+                                <strong>#{item.product.name}</strong><br/>
+                                <span style="color:#999;font-size:12px">
+                                    SKU: #{item.product.sku}
+                                </span>
+                            </td>
+                            <td>$#{item.unitPrice}</td>
+                            <td>
+                                <h:inputText value="#{item.qty}"
+                                             styleClass="qty-input"
+                                             id="qty_#{item.id}"/>
+                                <h:commandButton
+                                        value="Update"
+                                        action="#{cartController.updateQuantity(item.product.id, item.qty)}"
+                                        styleClass="btn-update"
+                                        style="margin-left:5px"/>
+                            </td>
+                            <td style="color:#e74c3c;font-weight:bold">
+                                $#{item.subtotal}
+                            </td>
+                            <td>
+                                <h:commandButton
+                                        value="Remove"
+                                        action="#{cartController.removeFromCart(item.product.id)}"
+                                        styleClass="btn-remove"/>
+                            </td>
+                        </tr>
+                    </ui:repeat>
+                </table>
+            </h:form>
+
+            <!-- Order Summary -->
+            <div class="summary-box">
+                <h3 style="margin-top:0;color:#2c3e50">Order Summary</h3>
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span>$#{cartController.cartTotal}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Tax (10%)</span>
+                    <span>$#{cartController.cartTotal * 0.10}</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total</span>
+                    <span>$#{cartController.cartTotal * 1.10}</span>
+                </div>
+
+                <!-- Checkout Button — in real app would collect address first -->
+                <h:form>
+                    <h:commandButton
+                            value="Proceed to Checkout →"
+                            action="#{cartController.checkout(1)}"
+                            styleClass="btn-checkout"/>
+                </h:form>
+
+                <h:form style="margin-top:10px">
+                    <h:commandButton
+                            value="Clear Cart"
+                            action="#{cartController.clearCart}"
+                            style="width:100%;padding:10px;background:#e74c3c;
+                                   color:white;border:none;border-radius:8px;cursor:pointer"/>
+                </h:form>
+            </div>
+        </h:panelGroup>
+    </div>
+
+</h:body>
+</html>
