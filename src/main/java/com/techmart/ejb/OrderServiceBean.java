@@ -196,7 +196,9 @@ public class OrderServiceBean {
 
     @TransactionAttribute(TransactionAttributeType.SUPPORTS)
     public List<Order> getPendingOrders() {
-        return em.createNamedQuery("Order.findPendingOrders", Order.class).getResultList();
+        return em.createNamedQuery("Order.findPendingOrders", Order.class)
+                .setParameter("status", Order.OrderStatus.PENDING)
+                .getResultList();
     }
 
 

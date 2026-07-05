@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE resources PUBLIC
-        "-//GlassFish.org//DTD GlassFish Application Server 3.1 Resource Definitions//EN"
-        "http://glassfish.org/dtds/glassfish-resources_1_5.dtd">
+<!DOCTYPE resources SYSTEM "http://www.sun.com/software/appserver/std/dtds/sun-resources_1_4.dtd">
 
 <resources>
 
@@ -31,30 +29,66 @@
         <property name="prepStmtCacheSqlLimit" value="2048"/>
     </jdbc-connection-pool>
 
+    <!--    <jdbc-resource-->
+    <!--            jndi-name="jdbc/TechMartDS"-->
+    <!--            pool-name="TechMartPool"-->
+    <!--            enabled="true"/>-->
+
+    <!--    <jms-resource-->
+    <!--            jndi-name="jms/TechMartConnectionFactory"-->
+    <!--            res-type="jakarta.jms.ConnectionFactory"-->
+    <!--            enabled="true">-->
+    <!--        <property name="MaxPoolSize" value="32"/>-->
+    <!--    </jms-resource>-->
+
+    <!--    <jms-resource-->
+    <!--            jndi-name="jms/OrderQueue"-->
+    <!--            res-type="jakarta.jms.Queue"-->
+    <!--            enabled="true">-->
+    <!--        <property name="Name" value="OrderQueue"/>-->
+    <!--    </jms-resource>-->
+
+    <!--    <jms-resource-->
+    <!--            jndi-name="jms/InventoryTopic"-->
+    <!--            res-type="jakarta.jms.Topic"-->
+    <!--            enabled="true">-->
+    <!--        <property name="Name" value="InventoryTopic"/>-->
+    <!--    </jms-resource>-->
+
     <jdbc-resource
             jndi-name="jdbc/TechMartDS"
             pool-name="TechMartPool"
             enabled="true"/>
 
-    <jms-resource
-            jndi-name="jms/TechMartConnectionFactory"
-            res-type="jakarta.jms.ConnectionFactory"
-            enabled="true">
-        <property name="MaxPoolSize" value="32"/>
-    </jms-resource>
+    <connector-connection-pool
+            name="TechMartJMSPool"
+            resource-adapter-name="jmsra"
+            connection-definition-name="jakarta.jms.ConnectionFactory"
+            steady-pool-size="4"
+            max-pool-size="32"
+            max-wait-time-in-millis="60000"
+            pool-resize-quantity="2">
+    </connector-connection-pool>
 
-    <jms-resource
+    <connector-resource
+            jndi-name="jms/TechMartConnectionFactory"
+            pool-name="TechMartJMSPool"
+            enabled="true"/>
+
+    <admin-object-resource
             jndi-name="jms/OrderQueue"
+            res-adapter="jmsra"
             res-type="jakarta.jms.Queue"
             enabled="true">
         <property name="Name" value="OrderQueue"/>
-    </jms-resource>
+    </admin-object-resource>
 
-    <jms-resource
+    <admin-object-resource
             jndi-name="jms/InventoryTopic"
+            res-adapter="jmsra"
             res-type="jakarta.jms.Topic"
             enabled="true">
         <property name="Name" value="InventoryTopic"/>
-    </jms-resource>
+    </admin-object-resource>
 
 </resources>

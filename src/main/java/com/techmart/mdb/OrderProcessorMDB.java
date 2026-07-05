@@ -26,7 +26,7 @@ import java.util.logging.Logger;
                 ),
                 @ActivationConfigProperty(
                         propertyName  = "destination",
-                        propertyValue = "jms/OrderQueue"
+                        propertyValue = "OrderQueue"
                 ),
                 @ActivationConfigProperty(
                         propertyName  = "acknowledgeMode",

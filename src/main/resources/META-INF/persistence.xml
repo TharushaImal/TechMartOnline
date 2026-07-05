@@ -30,7 +30,9 @@
 
             <property name="eclipselink.logging.level.sql" value="FINE"/>
             <property name="eclipselink.logging.parameters" value="true"/>
+
             <property name="eclipselink.cache.shared.default" value="false"/>
+            <property name="jakarta.persistence.sharedCache.mode" value="NONE"/>
 
             <property name="eclipselink.connection-pool.default.max" value="50"/>
             <property name="eclipselink.connection-pool.default.min" value="5"/>
@@ -41,9 +43,10 @@
             <property name="eclipselink.jdbc.cache-statements" value="true"/>
             <property name="eclipselink.jdbc.cache-statements.size" value="50"/>
 
-            <property name="jakarta.persistence.sharedCache.mode" value="NONE"/>
-
             <property name="eclipselink.jdbc.timezone" value="UTC"/>
+
+            <property name="eclipselink.target-database"          value="MySQL"/>
+            <property name="eclipselink.deploy-on-startup"        value="true"/>
         </properties>
     </persistence-unit>
 </persistence>

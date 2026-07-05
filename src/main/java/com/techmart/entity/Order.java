@@ -24,7 +24,7 @@ import java.util.List;
         ),
         @NamedQuery(
                 name  = "Order.findPendingOrders",
-                query = "SELECT o FROM Order o WHERE o.status = 'PENDING' ORDER BY o.placedAt ASC"
+                query = "SELECT o FROM Order o WHERE o.status = :status ORDER BY o.placedAt ASC"
         )
 })
 public class Order implements Serializable {

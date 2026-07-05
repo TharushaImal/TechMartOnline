@@ -19,7 +19,7 @@ import java.util.List;
         ),
         @NamedQuery(
                 name  = "ShoppingSession.findExpired",
-                query = "SELECT s FROM ShoppingSession s WHERE s.expiresAt < :now AND s.status = 'ACTIVE'"
+                query = "SELECT s FROM ShoppingSession s WHERE s.expiresAt < :now AND s.status = :status"
         )
 })
 public class ShoppingSession implements Serializable {

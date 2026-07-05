@@ -21,7 +21,7 @@ public class ShoppingCartBean {
 
     private static final Logger LOGGER = Logger.getLogger(ShoppingCartBean.class.getName());
 
-    @PersistenceContext(unitName = "TechMartPU", type = PersistenceContextType.EXTENDED)
+    @PersistenceContext(unitName = "TechMartPU", type = PersistenceContextType.TRANSACTION)
     private EntityManager em;
 
     @EJB

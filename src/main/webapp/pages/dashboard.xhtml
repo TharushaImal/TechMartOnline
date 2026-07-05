@@ -4,12 +4,8 @@
       xmlns:f="jakarta.faces.core"
       xmlns:ui="jakarta.faces.facelets">
 
-
 <h:head>
     <title>TechMart — Performance Dashboard</title>
-    <f:metadata>
-        <f:viewParam name="autoRefresh" value="true"/>
-    </f:metadata>
     <style>
         * {
             box-sizing: border-box;
@@ -47,7 +43,6 @@
             padding: 0 20px;
         }
 
-        /* KPI Cards */
         .kpi-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -98,7 +93,6 @@
             margin-top: 4px;
         }
 
-        /* Section Headers */
         .section {
             background: #16213e;
             border-radius: 10px;
@@ -113,7 +107,6 @@
             padding-bottom: 10px;
         }
 
-        /* Tables */
         table {
             width: 100%;
             border-collapse: collapse;
@@ -143,42 +136,20 @@
             font-size: 11px;
         }
 
-        .badge.success {
+        .badge-ok {
             background: #1e5631;
             color: #2ecc71;
         }
 
-        .badge.fail {
+        .badge-fail {
             background: #6b1a1a;
             color: #e74c3c;
         }
 
-        .status-healthy {
-            color: #2ecc71;
-            font-weight: bold;
-        }
-
-        .status-degraded {
-            color: #f39c12;
-            font-weight: bold;
-        }
-
-        .status-critical {
-            color: #e74c3c;
-            font-weight: bold;
-        }
-
-        /* Two column layout */
         .two-col {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 20px;
-        }
-
-        @media (max-width: 800px) {
-            .two-col {
-                grid-template-columns: 1fr;
-            }
         }
 
         .refresh-btn {
@@ -188,11 +159,18 @@
             padding: 8px 20px;
             border-radius: 4px;
             cursor: pointer;
+            font-size: 14px;
         }
 
         .timestamp {
             color: #666;
             font-size: 12px;
+        }
+
+        .empty-msg {
+            color: #2ecc71;
+            text-align: center;
+            padding: 15px;
         }
     </style>
 </h:head>
@@ -200,9 +178,9 @@
 <h:body>
 
     <div class="navbar">
-        <h2>📊 TechMart Performance Dashboard</h2>
+        <h2>&#128202; TechMart Performance Dashboard</h2>
         <div>
-            <h:link value="← Back to Shop" outcome="/index"/>
+            <h:link value="Back to Shop" outcome="/index"/>
             <span class="timestamp" style="margin-left:20px">
                 Uptime: #{dashboardController.uptimeMinutes} min
             </span>
@@ -211,14 +189,17 @@
 
     <div class="container">
 
-        <div style="text-align:right;margin-bottom:15px">
+        <!-- Refresh Button — no action needed, just reloads the page -->
+        <div style="text-align:right; margin-bottom:15px">
             <h:form>
-                <h:commandButton value="🔄 Refresh Data"
-                                 action="#{null}"
+                <h:commandButton value="Refresh Data"
                                  styleClass="refresh-btn"/>
             </h:form>
         </div>
 
+        <!-- =============================================
+             KPI CARDS
+        ============================================= -->
         <div class="kpi-grid">
 
             <div class="kpi-card green">
@@ -227,7 +208,7 @@
                 <div class="kpi-sub">Since startup</div>
             </div>
 
-            <div class="kpi-card #{dashboardController.successRate >= 99 ? 'green' : 'red'}">
+            <div class="kpi-card green">
                 <div class="kpi-label">Success Rate</div>
                 <div class="kpi-value">#{dashboardController.successRate}%</div>
                 <div class="kpi-sub">#{dashboardController.failedRequests} failures</div>
@@ -235,31 +216,25 @@
 
             <div class="kpi-card blue">
                 <div class="kpi-label">Avg EJB Response</div>
-                <div class="kpi-value">
-                    #{Math.round(dashboardController.avgEjbResponseMs)}ms
-                </div>
+                <div class="kpi-value">#{dashboardController.avgEjbResponseMs}ms</div>
                 <div class="kpi-sub">Last 20 operations</div>
             </div>
 
             <div class="kpi-card blue">
                 <div class="kpi-label">Avg JMS Throughput</div>
-                <div class="kpi-value">
-                    #{Math.round(dashboardController.avgJmsResponseMs)}ms
-                </div>
+                <div class="kpi-value">#{dashboardController.avgJmsResponseMs}ms</div>
                 <div class="kpi-sub">MDB processing time</div>
             </div>
 
             <div class="kpi-card orange">
                 <div class="kpi-label">Avg Async Task</div>
-                <div class="kpi-value">
-                    #{Math.round(dashboardController.avgAsyncResponseMs)}ms
-                </div>
+                <div class="kpi-value">#{dashboardController.avgAsyncResponseMs}ms</div>
                 <div class="kpi-sub">@Asynchronous methods</div>
             </div>
 
-            <div class="kpi-card #{dashboardController.systemStatus == 'HEALTHY' ? 'green' : 'red'}">
+            <div class="kpi-card green">
                 <div class="kpi-label">System Status</div>
-                <div class="kpi-value" style="font-size:20px">
+                <div class="kpi-value" style="font-size:18px; margin-top:5px">
                     #{dashboardController.systemStatus}
                 </div>
                 <div class="kpi-sub">
@@ -269,169 +244,194 @@
 
         </div>
 
+        <!-- =============================================
+             EJB + JMS METRICS
+        ============================================= -->
         <div class="two-col">
 
             <div class="section">
-                <h3>⚙️ EJB Response Times</h3>
-                <table>
-                    <tr>
-                        <th>Component</th>
-                        <th>Operation</th>
-                        <th>Time (ms)</th>
-                        <th>Status</th>
-                    </tr>
-                    <ui:repeat value="#{dashboardController.recentEjbMetrics}" var="m">
-                        <tr>
-                            <td style="color:#aaa">#{m.componentName}</td>
-                            <td>#{m.operationName}</td>
-                            <td style="color:#{m.respTimeMs > 500 ? '#e74c3c' : '#2ecc71'}">
-                                #{m.respTimeMs}
-                            </td>
-                            <td>
-                                <span class="badge #{m.success ? 'success' : 'fail'}">
-                                    #{m.success ? 'OK' : 'FAIL'}
-                                </span>
-                            </td>
-                        </tr>
-                    </ui:repeat>
-                </table>
-            </div>
-
-            <div class="section">
-                <h3>📨 JMS Throughput</h3>
-                <table>
-                    <tr>
-                        <th>Component</th>
-                        <th>Operation</th>
-                        <th>Time (ms)</th>
-                        <th>Status</th>
-                    </tr>
-                    <ui:repeat value="#{dashboardController.recentJmsMetrics}" var="m">
-                        <tr>
-                            <td style="color:#aaa">#{m.componentName}</td>
-                            <td>#{m.operationName}</td>
-                            <td style="color:#{m.respTimeMs > 1000 ? '#e74c3c' : '#2ecc71'}">
-                                #{m.respTimeMs}
-                            </td>
-                            <td>
-                                <span class="badge #{m.success ? 'success' : 'fail'}">
-                                    #{m.success ? 'OK' : 'FAIL'}
-                                </span>
-                            </td>
-                        </tr>
-                    </ui:repeat>
-                </table>
-            </div>
-
-        </div>
-
-        <div class="two-col">
-
-            <div class="section">
-                <h3>⚡ @Asynchronous Task Performance</h3>
-                <table>
-                    <tr>
-                        <th>Operation</th>
-                        <th>Thread</th>
-                        <th>Time (ms)</th>
-                        <th>Status</th>
-                    </tr>
-                    <ui:repeat value="#{dashboardController.recentAsyncMetrics}" var="m">
-                        <tr>
-                            <td>#{m.operationName}</td>
-                            <td style="color:#888;font-size:11px">#{m.threadName}</td>
-                            <td style="color:#{m.respTimeMs > 2000 ? '#e74c3c' : '#2ecc71'}">
-                                #{m.respTimeMs}
-                            </td>
-                            <td>
-                                <span class="badge #{m.success ? 'success' : 'fail'}">
-                                    #{m.success ? 'OK' : 'FAIL'}
-                                </span>
-                            </td>
-                        </tr>
-                    </ui:repeat>
-                </table>
-            </div>
-
-            <div class="section">
-                <h3>🐢 Slow Operations (&gt;500ms)</h3>
-                <h:panelGroup rendered="#{empty dashboardController.slowOperations}">
-                    <p style="color:#2ecc71;text-align:center">
-                        ✅ No slow operations detected!
-                    </p>
+                <h3>EJB Response Times</h3>
+                <h:panelGroup rendered="#{empty dashboardController.recentEjbMetrics}">
+                    <p class="empty-msg">No EJB metrics yet — use the app to generate data!</p>
                 </h:panelGroup>
-                <table>
-                    <tr>
-                        <th>Component</th>
-                        <th>Operation</th>
-                        <th>Time (ms)</th>
-                    </tr>
-                    <ui:repeat value="#{dashboardController.slowOperations}" var="m">
+                <h:panelGroup rendered="#{not empty dashboardController.recentEjbMetrics}">
+                    <table>
                         <tr>
-                            <td style="color:#aaa">#{m.componentName}</td>
-                            <td>#{m.operationName}</td>
-                            <td style="color:#e74c3c;font-weight:bold">#{m.respTimeMs}</td>
+                            <th>Component</th>
+                            <th>Operation</th>
+                            <th>Time (ms)</th>
+                            <th>Status</th>
                         </tr>
-                    </ui:repeat>
-                </table>
+                        <ui:repeat value="#{dashboardController.recentEjbMetrics}" var="m">
+                            <tr>
+                                <td style="color:#aaa; font-size:12px">#{m.componentName}</td>
+                                <td>#{m.operationName}</td>
+                                <td>#{m.respTimeMs}</td>
+                                <td>
+                                    <span class="badge #{m.success ? 'badge-ok' : 'badge-fail'}">
+                                        #{m.success ? 'OK' : 'FAIL'}
+                                    </span>
+                                </td>
+                            </tr>
+                        </ui:repeat>
+                    </table>
+                </h:panelGroup>
+            </div>
+
+            <div class="section">
+                <h3>JMS Throughput</h3>
+                <h:panelGroup rendered="#{empty dashboardController.recentJmsMetrics}">
+                    <p class="empty-msg">No JMS metrics yet — place an order to generate data!</p>
+                </h:panelGroup>
+                <h:panelGroup rendered="#{not empty dashboardController.recentJmsMetrics}">
+                    <table>
+                        <tr>
+                            <th>Component</th>
+                            <th>Operation</th>
+                            <th>Time (ms)</th>
+                            <th>Status</th>
+                        </tr>
+                        <ui:repeat value="#{dashboardController.recentJmsMetrics}" var="m">
+                            <tr>
+                                <td style="color:#aaa; font-size:12px">#{m.componentName}</td>
+                                <td>#{m.operationName}</td>
+                                <td>#{m.respTimeMs}</td>
+                                <td>
+                                    <span class="badge #{m.success ? 'badge-ok' : 'badge-fail'}">
+                                        #{m.success ? 'OK' : 'FAIL'}
+                                    </span>
+                                </td>
+                            </tr>
+                        </ui:repeat>
+                    </table>
+                </h:panelGroup>
             </div>
 
         </div>
 
+        <!-- =============================================
+             ASYNC + SLOW OPERATIONS
+        ============================================= -->
+        <div class="two-col">
+
+            <div class="section">
+                <h3>Async Task Performance</h3>
+                <h:panelGroup rendered="#{empty dashboardController.recentAsyncMetrics}">
+                    <p class="empty-msg">No async metrics yet!</p>
+                </h:panelGroup>
+                <h:panelGroup rendered="#{not empty dashboardController.recentAsyncMetrics}">
+                    <table>
+                        <tr>
+                            <th>Operation</th>
+                            <th>Thread</th>
+                            <th>Time (ms)</th>
+                            <th>Status</th>
+                        </tr>
+                        <ui:repeat value="#{dashboardController.recentAsyncMetrics}" var="m">
+                            <tr>
+                                <td>#{m.operationName}</td>
+                                <td style="color:#888; font-size:11px">#{m.threadName}</td>
+                                <td>#{m.respTimeMs}</td>
+                                <td>
+                                    <span class="badge #{m.success ? 'badge-ok' : 'badge-fail'}">
+                                        #{m.success ? 'OK' : 'FAIL'}
+                                    </span>
+                                </td>
+                            </tr>
+                        </ui:repeat>
+                    </table>
+                </h:panelGroup>
+            </div>
+
+            <div class="section">
+                <h3>Slow Operations (over 500ms)</h3>
+                <h:panelGroup rendered="#{empty dashboardController.slowOperations}">
+                    <p class="empty-msg">No slow operations detected!</p>
+                </h:panelGroup>
+                <h:panelGroup rendered="#{not empty dashboardController.slowOperations}">
+                    <table>
+                        <tr>
+                            <th>Component</th>
+                            <th>Operation</th>
+                            <th>Time (ms)</th>
+                        </tr>
+                        <ui:repeat value="#{dashboardController.slowOperations}" var="m">
+                            <tr>
+                                <td style="color:#aaa">#{m.componentName}</td>
+                                <td>#{m.operationName}</td>
+                                <td style="color:#e74c3c; font-weight:bold">#{m.respTimeMs}</td>
+                            </tr>
+                        </ui:repeat>
+                    </table>
+                </h:panelGroup>
+            </div>
+
+        </div>
+
+        <!-- =============================================
+             LOW STOCK ALERTS
+        ============================================= -->
         <div class="section">
-            <h3>⚠️ Low Stock Alerts (#{dashboardController.lowStockCount} items)</h3>
+            <h3>Low Stock Alerts (#{dashboardController.lowStockCount} items)</h3>
             <h:panelGroup rendered="#{empty dashboardController.lowStockItems}">
-                <p style="color:#2ecc71">✅ All stock levels are healthy.</p>
+                <p class="empty-msg">All stock levels are healthy.</p>
             </h:panelGroup>
-            <table>
-                <tr>
-                    <th>Product</th>
-                    <th>Warehouse</th>
-                    <th>Current Qty</th>
-                    <th>Reorder Level</th>
-                    <th>Available</th>
-                </tr>
-                <ui:repeat value="#{dashboardController.lowStockItems}" var="inv">
+            <h:panelGroup rendered="#{not empty dashboardController.lowStockItems}">
+                <table>
                     <tr>
-                        <td>#{inv.product.name}</td>
-                        <td>#{inv.warehouse.name}</td>
-                        <td style="color:#e74c3c;font-weight:bold">#{inv.qty}</td>
-                        <td>#{inv.reorderLevel}</td>
-                        <td>#{inv.availableQty}</td>
+                        <th>Product</th>
+                        <th>Warehouse</th>
+                        <th>Current Qty</th>
+                        <th>Reorder Level</th>
+                        <th>Available</th>
                     </tr>
-                </ui:repeat>
-            </table>
+                    <ui:repeat value="#{dashboardController.lowStockItems}" var="inv">
+                        <tr>
+                            <td>#{inv.product.name}</td>
+                            <td>#{inv.warehouse.name}</td>
+                            <td style="color:#e74c3c; font-weight:bold">#{inv.qty}</td>
+                            <td>#{inv.reorderLevel}</td>
+                            <td>#{inv.availableQty}</td>
+                        </tr>
+                    </ui:repeat>
+                </table>
+            </h:panelGroup>
         </div>
 
+        <!-- =============================================
+             PENDING ORDERS
+        ============================================= -->
         <div class="section">
-            <h3>📦 Pending Orders (#{dashboardController.pendingOrderCount})</h3>
-            <table>
-                <tr>
-                    <th>Order ID</th>
-                    <th>Customer</th>
-                    <th>Amount</th>
-                    <th>Placed At</th>
-                    <th>Status</th>
-                </tr>
-                <ui:repeat value="#{dashboardController.pendingOrders}" var="order">
+            <h3>Pending Orders (#{dashboardController.pendingOrderCount})</h3>
+            <h:panelGroup rendered="#{empty dashboardController.pendingOrders}">
+                <p class="empty-msg">No pending orders right now.</p>
+            </h:panelGroup>
+            <h:panelGroup rendered="#{not empty dashboardController.pendingOrders}">
+                <table>
                     <tr>
-                        <td>##{order.id}</td>
-                        <td>#{order.user.fname} #{order.user.lname}</td>
-                        <td style="color:#2ecc71">$#{order.finalAmount}</td>
-                        <td style="color:#888;font-size:12px">#{order.placedAt}</td>
-                        <td>
-                            <span class="badge" style="background:#4a3800;color:#f39c12">
-                                #{order.status}
-                            </span>
-                        </td>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Amount</th>
+                        <th>Placed At</th>
+                        <th>Status</th>
                     </tr>
-                </ui:repeat>
-            </table>
+                    <ui:repeat value="#{dashboardController.pendingOrders}" var="order">
+                        <tr>
+                            <td>##{order.id}</td>
+                            <td>#{order.user.fname} #{order.user.lname}</td>
+                            <td style="color:#2ecc71">$#{order.finalAmount}</td>
+                            <td style="color:#888; font-size:12px">#{order.placedAt}</td>
+                            <td>
+                                <span class="badge badge-ok">#{order.status}</span>
+                            </td>
+                        </tr>
+                    </ui:repeat>
+                </table>
+            </h:panelGroup>
         </div>
 
-        <p class="timestamp" style="text-align:center;padding:20px">
-            Dashboard data loaded at server time.
-            Run JMeter tests and refresh this page to see live metrics. 📈
+        <p class="timestamp" style="text-align:center; padding:20px">
+            Run JMeter tests and refresh this page to see live performance metrics.
         </p>
 
     </div>

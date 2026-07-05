@@ -26,20 +26,20 @@ import java.util.logging.Logger;
                 ),
                 @ActivationConfigProperty(
                         propertyName = "destination",
-                        propertyValue = "jms/InventoryTopic"
+                        propertyValue = "InventoryTopic"
                 ),
                 @ActivationConfigProperty(
                         propertyName = "acknowledgeMode",
                         propertyValue = "Auto-acknowledge"
-                ),
-                @ActivationConfigProperty(
-                        propertyName = "messageSelector",
-                        propertyValue = "messageType IN ('INVENTORY_UPDATE', 'SYSTEM_ALERT')"
-                ),
-                @ActivationConfigProperty(
-                        propertyName = "subscriptionDurability",
-                        propertyValue = "NonDurable"
                 )
+//                @ActivationConfigProperty(
+//                        propertyName = "messageSelector",
+//                        propertyValue = "messageType IN ('INVENTORY_UPDATE', 'SYSTEM_ALERT')"
+//                ),
+//                @ActivationConfigProperty(
+//                        propertyName = "subscriptionDurability",
+//                        propertyValue = "NonDurable"
+//                )
         }
 )
 public class NotificationMDB implements MessageListener {
@@ -71,6 +71,11 @@ public class NotificationMDB implements MessageListener {
             String payload = textMessage.getText();
             String messageType = message.getStringProperty("messageType");
             LOGGER.info("[MDB] NotificationMDB received — type: " + messageType + ", payload: " + payload);
+
+            if (messageType == null) {
+                LOGGER.warning("[MDB] No messageType property — skipping.");
+                return;
+            }
 
             switch (messageType != null ? messageType : "") {
                 case "INVENTORY_UPDATE":
