@@ -30,28 +30,77 @@ public class ShoppingCartBean {
     @EJB
     private InventoryServiceBean inventoryService;
 
-    private User currentUser;
-    private ShoppingSession session;
-    private List<CartItem> cartItems = new ArrayList<>();
+
+    //    private User currentUser;
+//    private ShoppingSession session;
+    private Long userId;
+    private Long sessionId;
+    private String sessionToken;
+    private List<CartItemDTO> cartItems = new ArrayList<>();
     private boolean initialized = false;
+
+
+    public static class CartItemDTO implements java.io.Serializable {
+        private Long cartItemId;
+        private Long productId;
+        private String productName;
+        private String productSku;
+        private BigDecimal unitPrice;
+        private int qty;
+
+        public CartItemDTO(Long cartItemId, Long productId, String productName, String productSku, BigDecimal unitPrice, int qty) {
+            this.cartItemId = cartItemId;
+            this.productId = productId;
+            this.productName = productName;
+            this.productSku = productSku;
+            this.unitPrice = unitPrice;
+            this.qty = qty;
+        }
+
+        public BigDecimal getSubtotal() {
+            if (unitPrice == null) return BigDecimal.ZERO;
+            return unitPrice.multiply(BigDecimal.valueOf(qty));
+        }
+
+        public Long getCartItemId() {
+            return cartItemId;
+        }
+
+        public Long getProductId() {
+            return productId;
+        }
+
+        public String getProductName() {
+            return productName;
+        }
+
+        public String getProductSku() {
+            return productSku;
+        }
+
+        public BigDecimal getUnitPrice() {
+            return unitPrice;
+        }
+
+        public int getQty() {
+            return qty;
+        }
+
+        public void setQty(int v) {
+            this.qty = v;
+        }
+    }
 
     @PostConstruct
     public void onCreated() {
-        LOGGER.info("ShoppingCartBean instance CREATED — " + "Payara assigned this instance to a new client session");
         cartItems = new ArrayList<>();
         initialized = false;
+        LOGGER.info("ShoppingCartBean instance CREATED by Payara");
     }
 
     @PreDestroy
     public void onDestroyed() {
-        if (session != null && !cartItems.isEmpty()) {
-            try {
-                persistCartState();
-                LOGGER.info("ShoppingCartBean DESTROYED — cart state saved for session: " + session.getId());
-            } catch (Exception e) {
-                LOGGER.warning("Could not persist cart on destroy: " + e.getMessage());
-            }
-        }
+        LOGGER.info("ShoppingCartBean instance DESTROYED -- " + "userId=" + userId + ", items=" + cartItems.size());
     }
 
 
@@ -59,29 +108,46 @@ public class ShoppingCartBean {
     public void initializeCart(Long userId) {
         long start = monitor.startTimer();
         try {
-            this.currentUser = em.find(User.class, userId);
-            if (currentUser == null) {
+            this.userId = userId;
+            User user = em.find(User.class, userId);
+            if (user == null) {
                 throw new IllegalArgumentException("User not found: " + userId);
             }
 
             List<ShoppingSession> activeSessions = em.createNamedQuery(
                             "ShoppingSession.findActiveByUser", ShoppingSession.class)
                     .setParameter("userId", userId)
+                    .setParameter("status", ShoppingSession.SessionStatus.ACTIVE)
                     .getResultList();
 
             if (!activeSessions.isEmpty()) {
-                this.session = activeSessions.get(0);
-                this.cartItems = em.createNamedQuery(
-                                "CartItem.findBySession", CartItem.class)
-                        .setParameter("sessionId", session.getId())
-                        .getResultList();
-                LOGGER.info("Restored existing cart — " + cartItems.size() + " items");
+                ShoppingSession existing = activeSessions.get(0);
+                this.sessionId = existing.getId();
+                this.sessionToken = existing.getSessionToken();
+
+                loadCartItemsFromDB(existing.getId());
+                LOGGER.info("Restored existing cart -- " + cartItems.size() + " items for user " + userId);
+
+//                this.session = activeSessions.get(0);
+//                this.cartItems = em.createNamedQuery(
+//                                "CartItem.findBySession", CartItem.class)
+//                        .setParameter("sessionId", session.getId())
+//                        .getResultList();
+//                LOGGER.info("Restored existing cart — " + cartItems.size() + " items");
             } else {
-                String token = UUID.randomUUID().toString();
-                this.session = new ShoppingSession(currentUser, token);
-                em.persist(session);
+                ShoppingSession newSession = new ShoppingSession(user, UUID.randomUUID().toString());
+                em.persist(newSession);
+                em.flush();
+                this.sessionId = newSession.getId();
+                this.sessionToken = newSession.getSessionToken();
                 this.cartItems = new ArrayList<>();
-                LOGGER.info("New shopping session created: " + token);
+                LOGGER.info("Created new shopping session for user: " + userId);
+
+//                String token = UUID.randomUUID().toString();
+//                this.session = new ShoppingSession(currentUser, token);
+//                em.persist(session);
+//                this.cartItems = new ArrayList<>();
+//                LOGGER.info("New shopping session created: " + token);
             }
 
             this.initialized = true;
@@ -89,6 +155,7 @@ public class ShoppingCartBean {
 
         } catch (Exception e) {
             monitor.recordMetric(PerformanceMetric.MetricType.EJB_RESPONSE, "ShoppingCartBean", "initializeCart", start, false);
+            LOGGER.severe("Cart init failed: " + e.getMessage());
             throw e;
         }
     }
@@ -104,13 +171,21 @@ public class ShoppingCartBean {
                 throw new IllegalArgumentException("Product not found: " + productId);
             }
 
-            for (CartItem item : cartItems) {
-                if (item.getProduct().getId().equals(productId)) {
+            for (CartItemDTO item : cartItems) {
+                if (item.getProductId().equals(productId)) {
                     int newQty = item.getQty() + quantity;
+
+                    CartItem dbItem = em.find(CartItem.class, item.getCartItemId());
+                    if (dbItem != null) {
+                        dbItem.setQty(newQty);
+                        em.merge(dbItem);
+                    }
+
                     item.setQty(newQty);
-                    em.merge(item);
-                    LOGGER.info("Updated cart item quantity: product=" + productId + ", newQty=" + newQty);
+//                    em.merge(item);
                     monitor.recordMetric(PerformanceMetric.MetricType.EJB_RESPONSE, "ShoppingCartBean", "addItem", start, true);
+                    LOGGER.info("Updated cart item qty: product=" + productId + ", newQty=" + newQty);
+
                     return;
                 }
             }
@@ -120,9 +195,19 @@ public class ShoppingCartBean {
                 throw new IllegalStateException("Insufficient stock. Available: " + available);
             }
 
-            CartItem newItem = new CartItem(session, product, quantity, product.getPrice());
-            em.persist(newItem);
-            cartItems.add(newItem);
+            ShoppingSession session = em.find(ShoppingSession.class, sessionId);
+            CartItem newDbItem = new CartItem(session, product, quantity, product.getPrice());
+            em.persist(newDbItem);
+            em.flush();
+
+            cartItems.add(new CartItemDTO(
+                    newDbItem.getId(),
+                    product.getId(),
+                    product.getName(),
+                    product.getSku(),
+                    product.getPrice(),
+                    quantity
+            ));
 
             monitor.recordMetric(PerformanceMetric.MetricType.EJB_RESPONSE, "ShoppingCartBean", "addItem", start, true);
             LOGGER.info("Added to cart: " + product.getSku() + " x" + quantity);
@@ -136,33 +221,40 @@ public class ShoppingCartBean {
     @TransactionAttribute(TransactionAttributeType.REQUIRED)
     public void removeItem(Long productId) {
         ensureInitialized();
-        CartItem toRemove = null;
-        for (CartItem item : cartItems) {
-            if (item.getProduct().getId().equals(productId)) {
+        CartItemDTO toRemove = null;
+        for (CartItemDTO item : cartItems) {
+            if (item.getProductId().equals(productId)) {
                 toRemove = item;
                 break;
             }
         }
 
         if (toRemove != null) {
-            em.remove(em.contains(toRemove) ? toRemove : em.merge(toRemove));
+            CartItem dbItem = em.find(CartItem.class, toRemove.getCartItemId());
+            if (dbItem != null) {
+                em.remove(dbItem);
+            }
             cartItems.remove(toRemove);
             LOGGER.info("Removed from cart: product=" + productId);
         }
     }
 
     @TransactionAttribute(TransactionAttributeType.REQUIRED)
-    public void updateItemQuantity(Long productId, int newQuantity) {
+    public void updateItemQuantity(Long productId, int newQty) {
         ensureInitialized();
-        if (newQuantity <= 0) {
+        if (newQty <= 0) {
             removeItem(productId);
             return;
         }
 
-        for (CartItem item : cartItems) {
-            if (item.getProduct().getId().equals(productId)) {
-                item.setQty(newQuantity);
-                em.merge(item);
+        for (CartItemDTO item : cartItems) {
+            if (item.getProductId().equals(productId)) {
+                CartItem dbItem = em.find(CartItem.class, item.getCartItemId());
+                if (dbItem != null) {
+                    dbItem.setQty(newQty);
+                    em.merge(dbItem);
+                }
+                item.setQty(newQty);
                 return;
             }
         }
@@ -171,21 +263,20 @@ public class ShoppingCartBean {
     @TransactionAttribute(TransactionAttributeType.REQUIRED)
     public void clearCart() {
         ensureInitialized();
-        for (CartItem item : cartItems) {
-            if (em.contains(item)) {
-                em.remove(item);
-            } else {
-                em.remove(em.merge(item));
+        for (CartItemDTO item : cartItems) {
+            CartItem dbItem = em.find(CartItem.class, item.getCartItemId());
+            if (dbItem != null) {
+                em.remove(dbItem);
             }
         }
         cartItems.clear();
-        LOGGER.info("Cart cleared for session: " + session.getId());
+        LOGGER.info("Cart cleared for session: " + sessionId);
     }
 
 
     @TransactionAttribute(TransactionAttributeType.NOT_SUPPORTED)
-    public List<CartItem> getCartItems() {
-        ensureInitialized();
+    public List<CartItemDTO> getCartItems() {
+//        ensureInitialized();
         return new ArrayList<>(cartItems);
     }
 
@@ -196,7 +287,7 @@ public class ShoppingCartBean {
 
     @TransactionAttribute(TransactionAttributeType.NOT_SUPPORTED)
     public BigDecimal getCartTotal() {
-        return cartItems.stream().map(CartItem::getSubtotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+        return cartItems.stream().map(CartItemDTO::getSubtotal).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     @TransactionAttribute(TransactionAttributeType.NOT_SUPPORTED)
@@ -206,30 +297,38 @@ public class ShoppingCartBean {
 
     @TransactionAttribute(TransactionAttributeType.NOT_SUPPORTED)
     public Long getSessionId() {
-        return session != null ? session.getId() : null;
+//        return session != null ? session.getId() : null;
+        return sessionId;
     }
 
     @TransactionAttribute(TransactionAttributeType.NOT_SUPPORTED)
-    public User getCurrentUser() {
-        return currentUser;
+    public Long getUserId() {
+        return userId;
+    }
+
+    @TransactionAttribute(TransactionAttributeType.NOT_SUPPORTED)
+    public boolean isInitialized() {
+        return initialized;
     }
 
 
     @Remove
     @TransactionAttribute(TransactionAttributeType.REQUIRED)
     public void abandonCart() {
-        if (session != null) {
-            session.setStatus(ShoppingSession.SessionStatus.ABANDONED);
-            em.merge(session);
-            LOGGER.info("Cart abandoned — session: " + session.getId());
+        if (sessionId != null) {
+            ShoppingSession session = em.find(ShoppingSession.class, sessionId);
+            if (session != null) {
+                session.setStatus(ShoppingSession.SessionStatus.ABANDONED);
+                em.merge(session);
+            }
         }
+        LOGGER.info("Cart abandoned — sessionId: " + sessionId);
     }
 
     @Remove
     @TransactionAttribute(TransactionAttributeType.SUPPORTS)
     public void checkoutComplete() {
-        LOGGER.info("Checkout complete — ShoppingCartBean instance being removed. "
-                + "Payara will call @PreDestroy and destroy this instance.");
+        LOGGER.info("Checkout complete -- ShoppingCartBean being removed");
     }
 
 
@@ -239,10 +338,29 @@ public class ShoppingCartBean {
         }
     }
 
-    private void persistCartState() {
-        if (session != null) {
-            session.setLastAccessed(java.time.LocalDateTime.now());
-            em.merge(session);
+    private void loadCartItemsFromDB(Long sessionId) {
+        cartItems = new ArrayList<>();
+        List<CartItem> dbItems = em.createNamedQuery("CartItem.findBySession", CartItem.class)
+                .setParameter("sessionId", sessionId)
+                .getResultList();
+
+        for (CartItem dbItem : dbItems) {
+            Product p = dbItem.getProduct();
+            cartItems.add(new CartItemDTO(
+                    dbItem.getId(),
+                    p.getId(),
+                    p.getName(),
+                    p.getSku(),
+                    dbItem.getUnitPrice(),
+                    dbItem.getQty()));
         }
+        LOGGER.info("Loaded " + cartItems.size() + " cart items from DB into memory");
     }
+
+//    private void persistCartState() {
+//        if (session != null) {
+//            session.setLastAccessed(java.time.LocalDateTime.now());
+//            em.merge(session);
+//        }
+//    }
 }
