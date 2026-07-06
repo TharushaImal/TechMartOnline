@@ -66,6 +66,23 @@ public class OrderItem implements Serializable {
         this.warehouse = warehouse;
         this.qty = qty;
         this.unitPrice = unitPrice;
+        // compute subtotal to ensure DB NOT NULL constraint satisfied
+        if (unitPrice != null) {
+            this.subtotal = unitPrice.multiply(java.math.BigDecimal.valueOf(qty));
+        } else {
+            this.subtotal = java.math.BigDecimal.ZERO;
+        }
+    }
+
+    @PrePersist
+    protected void ensureSubtotal() {
+        if (this.subtotal == null) {
+            if (this.unitPrice != null) {
+                this.subtotal = this.unitPrice.multiply(java.math.BigDecimal.valueOf(this.qty));
+            } else {
+                this.subtotal = java.math.BigDecimal.ZERO;
+            }
+        }
     }
 
     public Long getId() {
