@@ -46,6 +46,7 @@ public class SystemMonitorBean {
     }
 
     @Lock(LockType.READ)
+    @TransactionAttribute(TransactionAttributeType.REQUIRES_NEW)
     public void recordMetric(PerformanceMetric.MetricType type, String componentName, String operationName, long startTimeMs, boolean success) {
 
         long respTimeMs = System.currentTimeMillis() - startTimeMs;
