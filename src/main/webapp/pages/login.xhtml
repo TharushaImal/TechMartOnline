@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+
+<h:head>
+    <title>TechMart Online — Login</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Calibri, Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .brand h1 {
+            color: #2c3e50;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .brand p {
+            color: #888;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #555;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            font-family: Calibri, Arial, sans-serif;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 13px;
+            background: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            font-family: Calibri, Arial, sans-serif;
+            transition: background 0.3s;
+            margin-top: 5px;
+        }
+
+        .btn-login:hover {
+            background: #3498db;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .register-link a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .error-msg {
+            background: #fde8e8;
+            color: #e74c3c;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .demo-hint {
+            background: #eaf4ff;
+            color: #3498db;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 12px;
+            border-left: 4px solid #3498db;
+        }
+    </style>
+</h:head>
+
+<h:body>
+    <div class="login-container">
+
+        <div class="brand">
+            <h1>🛒 TechMart Online</h1>
+            <p>Sri Lanka's Tech Destination</p>
+        </div>
+
+        <div class="demo-hint">
+            <strong>Demo Login:</strong><br/>
+            Customer: <code>nimal_silva</code> / <code>Test@1234</code><br/>
+            Admin: <code>admin_techmart</code> / <code>admin@1234</code>
+        </div>
+
+        <h:form id="loginForm">
+
+            <h:messages styleClass="error-msg" showDetail="true" showSummary="false"/>
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <h:inputText id="username"
+                             value="#{loginController.username}"
+                             placeholder="Enter your username"
+                             required="true"/>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <h:inputSecret id="password"
+                               value="#{loginController.password}"
+                               placeholder="Enter your password"
+                               required="true"/>
+            </div>
+
+            <h:commandButton value="Sign In"
+                             action="#{loginController.login}"
+                             styleClass="btn-login"/>
+
+        </h:form>
+
+        <div class="register-link">
+            Don't have an account?
+            <h:link value="Create one here" outcome="/pages/register"/>
+        </div>
+
+    </div>
+</h:body>
+</html>

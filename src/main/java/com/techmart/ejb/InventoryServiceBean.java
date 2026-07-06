@@ -31,7 +31,11 @@ public class InventoryServiceBean {
                             "Inventory.findByProductAndWarehouse", Inventory.class)
                     .setParameter("productId", productId)
                     .setParameter("warehouseId", warehouseId)
-                    .getSingleResult();
+                    .setMaxResults(1)
+                    .getResultList()
+                    .stream()
+                    .findFirst()
+                    .orElse(null);
             monitor.recordMetric(PerformanceMetric.MetricType.DB_QUERY,
                     "InventoryServiceBean", "findByProductAndWarehouse", start, true);
             return result;

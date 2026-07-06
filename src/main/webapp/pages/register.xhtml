@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+
+<h:head>
+    <title>TechMart Online — Create Account</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Calibri, Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .register-container {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .brand h1 {
+            color: #2c3e50;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .brand p {
+            color: #888;
+            font-size: 14px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #555;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: Calibri, Arial, sans-serif;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #2ecc71;
+            box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.1);
+        }
+
+        .btn-register {
+            width: 100%;
+            padding: 13px;
+            background: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            font-family: Calibri, Arial, sans-serif;
+            margin-top: 5px;
+        }
+
+        .btn-register:hover {
+            background: #27ae60;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .login-link a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .error-msg {
+            background: #fde8e8;
+            color: #e74c3c;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            border-left: 4px solid #e74c3c;
+        }
+    </style>
+</h:head>
+
+<h:body>
+    <div class="register-container">
+
+        <div class="brand">
+            <h1>🛒 Create Account</h1>
+            <p>Join TechMart Online — Sri Lanka's Tech Hub</p>
+        </div>
+
+        <h:form id="registerForm">
+
+            <h:messages styleClass="error-msg" showDetail="true" showSummary="false"/>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>First Name</label>
+                    <h:inputText value="#{loginController.regFname}"
+                                 placeholder="Nimal" required="true"/>
+                </div>
+                <div class="form-group">
+                    <label>Last Name</label>
+                    <h:inputText value="#{loginController.regLname}"
+                                 placeholder="Silva" required="true"/>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Username</label>
+                <h:inputText value="#{loginController.regUsername}"
+                             placeholder="nimal_silva" required="true"/>
+            </div>
+
+            <div class="form-group">
+                <label>Email Address</label>
+                <h:inputText value="#{loginController.regEmail}"
+                             placeholder="nimal@email.com" required="true"/>
+            </div>
+
+            <div class="form-group">
+                <label>Mobile Number</label>
+                <h:inputText value="#{loginController.regMobile}"
+                             placeholder="+94771234567"/>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Password</label>
+                    <h:inputSecret value="#{loginController.regPassword}"
+                                   placeholder="Min 6 characters" required="true"/>
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <h:inputSecret value="#{loginController.regConfirmPassword}"
+                                   placeholder="Repeat password" required="true"/>
+                </div>
+            </div>
+
+            <h:commandButton value="Create Account"
+                             action="#{loginController.register}"
+                             styleClass="btn-register"/>
+
+        </h:form>
+
+        <div class="login-link">
+            Already have an account?
+            <h:link value="Sign in here" outcome="/pages/login"/>
+        </div>
+
+    </div>
+</h:body>
+</html>

@@ -29,10 +29,6 @@ public class JmsMessage implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    // ----------------------------------------------------------------
-    // ENUMS — match your DB ENUMs exactly
-    // ----------------------------------------------------------------
-
     public enum DestinationType { QUEUE, TOPIC }
 
     public enum MessageType {
@@ -41,20 +37,11 @@ public class JmsMessage implements Serializable {
 
     public enum MessageStatus { SENT, DELIVERED, FAILED, REDELIVERED }
 
-    // ----------------------------------------------------------------
-    // PRIMARY KEY
-    // ----------------------------------------------------------------
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false, updatable = false)
     private Long id;
 
-    // ----------------------------------------------------------------
-    // BASIC COLUMNS
-    // ----------------------------------------------------------------
-
-    // The actual JMS message ID assigned by the broker (Payara's OpenMQ)
     @Column(name = "jms_id", length = 255)
     private String jmsId;
 
@@ -69,7 +56,6 @@ public class JmsMessage implements Serializable {
     @Column(name = "message_type", nullable = false, length = 30)
     private MessageType messageType;
 
-    // JSON payload stored as text — contains the actual message data
     @Column(name = "payload", columnDefinition = "TEXT")
     private String payload;
 
@@ -80,7 +66,6 @@ public class JmsMessage implements Serializable {
     @Column(name = "sent_at", updatable = false)
     private LocalDateTime sentAt;
 
-    // Set by the MDB when the message is successfully processed
     @Column(name = "processed_at")
     private LocalDateTime processedAt;
 

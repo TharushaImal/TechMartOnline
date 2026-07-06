@@ -1,11 +1,14 @@
-<!DOCTYPE html>
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="jakarta.faces.html"
       xmlns:f="jakarta.faces.core"
       xmlns:ui="jakarta.faces.facelets">
 
 <h:head>
-    <title>TechMart — Your Cart</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+    <title>TechMart Online -- Your Cart</title>
     <style>
         body {
             font-family: Calibri, Arial, sans-serif;
@@ -59,16 +62,13 @@
             border-bottom: 1px solid #eee;
         }
 
-        .cart-table tr:last-child td {
-            border-bottom: none;
-        }
-
         .qty-input {
             width: 60px;
             padding: 5px;
             text-align: center;
             border: 1px solid #ddd;
             border-radius: 4px;
+            font-family: Calibri, Arial, sans-serif;
         }
 
         .btn-remove {
@@ -78,6 +78,7 @@
             padding: 6px 12px;
             border-radius: 4px;
             cursor: pointer;
+            font-family: Calibri, Arial, sans-serif;
         }
 
         .btn-update {
@@ -87,6 +88,8 @@
             padding: 6px 12px;
             border-radius: 4px;
             cursor: pointer;
+            font-family: Calibri, Arial, sans-serif;
+            margin-left: 5px;
         }
 
         .summary-box {
@@ -109,6 +112,7 @@
             font-weight: bold;
             color: #e74c3c;
             border-bottom: none;
+            padding-top: 12px;
         }
 
         .btn-checkout {
@@ -121,6 +125,19 @@
             font-size: 16px;
             cursor: pointer;
             margin-top: 15px;
+            font-family: Calibri, Arial, sans-serif;
+        }
+
+        .btn-clear {
+            width: 100%;
+            padding: 10px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-family: Calibri, Arial, sans-serif;
         }
 
         .empty-cart {
@@ -128,38 +145,74 @@
             padding: 60px;
             color: #999;
         }
+
+        .msg-panel {
+            background: #fff3cd;
+            color: #856404;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #ffc107;
+        }
     </style>
 </h:head>
 
 <h:body>
 
     <div class="navbar">
-        <h2>🛒 TechMart Online</h2>
+        <h2>TechMart Online</h2>
         <div>
-            <h:link value="← Continue Shopping" outcome="/index"/>
+            <h:link value="Back to Shop" outcome="/index"/>
+            <h:panelGroup rendered="#{loginController.loggedIn}">
+                <span style="margin-left:20px; color:#2ecc71">
+                    #{loginController.displayName}
+                </span>
+                <h:form style="display:inline; margin-left:15px">
+                    <h:commandButton value="Logout"
+                                     action="#{loginController.logout}"
+                                     style="background:#e74c3c; color:white;
+                                            border:none; padding:6px 14px;
+                                            border-radius:4px; cursor:pointer;
+                                            font-family:Calibri,Arial,sans-serif"/>
+                </h:form>
+            </h:panelGroup>
         </div>
     </div>
 
     <div class="container">
-        <h2 style="color:#2c3e50">Your Cart
-            <span style="font-size:16px;font-weight:normal;color:#999">
+
+        <h2 style="color:#2c3e50; margin-bottom:20px">
+            Your Cart
+            <span style="font-size:16px; font-weight:normal; color:#999">
                 (#{cartController.itemCount} items)
             </span>
         </h2>
 
-        <!-- Empty Cart State -->
-        <h:panelGroup rendered="#{cartController.cartEmpty}">
-            <div class="empty-cart">
-                <div style="font-size:60px">🛒</div>
-                <h3>Your cart is empty</h3>
-                <p>Looks like you haven't added anything yet!</p>
-                <h:link value="Browse Products" outcome="/index"
-                        style="color:#3498db;font-size:16px"/>
+        <h:panelGroup rendered="#{facesContext.maximumSeverity != null}">
+            <div class="msg-panel">
+                <h:messages showDetail="true" showSummary="false"/>
             </div>
         </h:panelGroup>
 
-        <!-- Cart Items Table -->
-        <h:panelGroup rendered="#{!cartController.cartEmpty}">
+        <h:panelGroup rendered="#{!loginController.loggedIn}">
+            <div class="empty-cart">
+                <h3>Please sign in to view your cart</h3>
+                <h:link value="Sign In" outcome="/pages/login"
+                        style="color:#3498db; font-size:16px"/>
+            </div>
+        </h:panelGroup>
+
+        <h:panelGroup rendered="#{loginController.loggedIn and cartController.cartEmpty}">
+            <div class="empty-cart">
+                <h3>Your cart is empty</h3>
+                <p style="margin:10px 0">Browse our products and add something!</p>
+                <h:link value="Browse Products" outcome="/index"
+                        style="color:#3498db; font-size:16px"/>
+            </div>
+        </h:panelGroup>
+
+        <h:panelGroup rendered="#{loginController.loggedIn and !cartController.cartEmpty}">
+
             <h:form id="cartForm">
                 <table class="cart-table">
                     <tr>
@@ -169,32 +222,31 @@
                         <th>Subtotal</th>
                         <th>Action</th>
                     </tr>
+
                     <ui:repeat value="#{cartController.cartItems}" var="item">
                         <tr>
                             <td>
-                                <strong>#{item.product.name}</strong><br/>
-                                <span style="color:#999;font-size:12px">
-                                    SKU: #{item.product.sku}
+                                <strong>#{item.productName}</strong><br/>
+                                <span style="color:#999; font-size:12px">
+                                    SKU: #{item.productSku}
                                 </span>
                             </td>
-                            <td>$#{item.unitPrice}</td>
+                            <td>Rs. #{item.unitPrice}</td>
                             <td>
                                 <h:inputText value="#{item.qty}"
-                                             styleClass="qty-input"
-                                             id="qty_#{item.id}"/>
+                                             styleClass="qty-input"/>
                                 <h:commandButton
                                         value="Update"
-                                        action="#{cartController.updateQuantity(item.product.id, item.qty)}"
-                                        styleClass="btn-update"
-                                        style="margin-left:5px"/>
+                                        action="#{cartController.updateQuantity(item.productId, item.qty)}"
+                                        styleClass="btn-update"/>
                             </td>
-                            <td style="color:#e74c3c;font-weight:bold">
-                                $#{item.subtotal}
+                            <td style="color:#e74c3c; font-weight:bold">
+                                Rs. #{item.subtotal}
                             </td>
                             <td>
                                 <h:commandButton
                                         value="Remove"
-                                        action="#{cartController.removeFromCart(item.product.id)}"
+                                        action="#{cartController.removeFromCart(item.productId)}"
                                         styleClass="btn-remove"/>
                             </td>
                         </tr>
@@ -202,39 +254,39 @@
                 </table>
             </h:form>
 
-            <!-- Order Summary -->
             <div class="summary-box">
-                <h3 style="margin-top:0;color:#2c3e50">Order Summary</h3>
+                <h3 style="margin:0 0 15px; color:#2c3e50">Order Summary</h3>
+
                 <div class="summary-row">
                     <span>Subtotal</span>
-                    <span>$#{cartController.cartTotal}</span>
+                    <span>Rs. #{cartController.cartTotal}</span>
                 </div>
                 <div class="summary-row">
                     <span>Tax (10%)</span>
-                    <span>$#{cartController.cartTotal * 0.10}</span>
+                    <span>Rs. #{cartController.cartTotal * 0.10}</span>
                 </div>
                 <div class="summary-row total">
                     <span>Total</span>
-                    <span>$#{cartController.cartTotal * 1.10}</span>
+                    <span>Rs. #{cartController.cartTotal * 1.10}</span>
                 </div>
 
-                <!-- Checkout Button — in real app would collect address first -->
                 <h:form>
                     <h:commandButton
-                            value="Proceed to Checkout →"
+                            value="Proceed to Checkout"
                             action="#{cartController.checkout(1)}"
                             styleClass="btn-checkout"/>
                 </h:form>
 
-                <h:form style="margin-top:10px">
+                <h:form>
                     <h:commandButton
                             value="Clear Cart"
                             action="#{cartController.clearCart}"
-                            style="width:100%;padding:10px;background:#e74c3c;
-                                   color:white;border:none;border-radius:8px;cursor:pointer"/>
+                            styleClass="btn-clear"/>
                 </h:form>
             </div>
+
         </h:panelGroup>
+
     </div>
 
 </h:body>

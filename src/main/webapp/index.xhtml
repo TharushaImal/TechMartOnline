@@ -4,7 +4,6 @@
       xmlns:f="jakarta.faces.core"
       xmlns:ui="jakarta.faces.facelets">
 
-
 <h:head>
     <title>TechMart Online — Shop</title>
     <style>
@@ -34,6 +33,12 @@
             border-radius: 50%;
             padding: 2px 7px;
             font-size: 12px;
+        }
+
+        .user-info {
+            color: #2ecc71;
+            font-size: 13px;
+            margin-left: 20px;
         }
 
         .container {
@@ -110,11 +115,25 @@
             cursor: pointer;
             margin-top: 10px;
             font-size: 14px;
+            font-family: Calibri, Arial, sans-serif;
         }
 
         .btn-add:disabled {
             background: #bdc3c7;
             cursor: not-allowed;
+        }
+
+        .btn-login-prompt {
+            width: 100%;
+            padding: 10px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 13px;
+            font-family: Calibri, Arial, sans-serif;
         }
 
         .categories {
@@ -131,6 +150,20 @@
             background: white;
             border-radius: 20px;
             cursor: pointer;
+            font-family: Calibri, Arial, sans-serif;
+        }
+
+        .login-banner {
+            background: #eaf4ff;
+            border: 1px solid #3498db;
+            border-radius: 8px;
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            color: #2c3e50;
         }
     </style>
 </h:head>
@@ -139,27 +172,56 @@
 
     <div class="navbar">
         <h2 style="margin:0">🛒 TechMart Online</h2>
-        <div>
+        <div style="display:flex; align-items:center">
             <h:link value="Home" outcome="/index"/>
             <h:link value="Dashboard" outcome="/pages/dashboard"/>
-            <span style="margin-left:20px">
-                Cart
-                <span class="cart-badge">#{cartController.itemCount}</span>
-            </span>
-            <h:link value="View Cart" outcome="/pages/cart" style="margin-left:10px"/>
+
+            <h:panelGroup rendered="#{loginController.loggedIn}">
+                <span class="user-info">
+                    👤 #{loginController.displayName}
+                </span>
+                <span style="margin-left:20px">
+                    🛒 Cart
+                    <span class="cart-badge">#{cartController.itemCount}</span>
+                </span>
+                <h:link value="View Cart" outcome="/pages/cart"
+                        style="margin-left:10px"/>
+                <h:form style="display:inline; margin-left:15px">
+                    <h:commandButton value="Logout"
+                                     action="#{loginController.logout}"
+                                     style="background:#e74c3c; color:white;
+                                            border:none; padding:6px 14px;
+                                            border-radius:4px; cursor:pointer;
+                                            font-family:Calibri,Arial,sans-serif"/>
+                </h:form>
+            </h:panelGroup>
+
+            <h:panelGroup rendered="#{!loginController.loggedIn}">
+                <h:link value="Sign In" outcome="/pages/login"
+                        style="margin-left:20px"/>
+                <h:link value="Register" outcome="/pages/register"
+                        style="margin-left:15px; background:#2ecc71;
+                               padding:6px 14px; border-radius:4px"/>
+            </h:panelGroup>
         </div>
     </div>
 
     <div class="container">
 
+        <h:panelGroup rendered="#{!loginController.loggedIn}">
+            <div class="login-banner">
+                <span>👋 Welcome! Sign in to add products to your cart and place orders.</span>
+                <h:link value="Sign In →" outcome="/pages/login"
+                        style="color:#3498db; font-weight:bold; text-decoration:none"/>
+            </div>
+        </h:panelGroup>
+
         <h:form id="searchForm">
             <div class="search-bar">
                 <h:inputText value="#{productController.searchKeyword}"
-                             placeholder="Search products..."
-                             styleClass="search-input"/>
+                             placeholder="Search products..."/>
                 <h:commandButton value="Search"
-                                 action="#{productController.search}"
-                                 styleClass="search-btn"/>
+                                 action="#{productController.search}"/>
             </div>
         </h:form>
 
@@ -168,8 +230,9 @@
                 <h:commandButton value="All Products"
                                  action="#{productController.filterByCategory}"
                                  styleClass="cat-btn">
-                    <f:setPropertyActionListener target="#{productController.selectedCategoryId}"
-                                                 value="#{null}"/>
+                    <f:setPropertyActionListener
+                            target="#{productController.selectedCategoryId}"
+                            value="#{null}"/>
                 </h:commandButton>
                 <ui:repeat value="#{productController.categories}" var="cat">
                     <h:commandButton value="#{cat.name}"
@@ -187,30 +250,46 @@
             <ui:repeat value="#{productController.products}" var="product">
                 <div class="product-card">
                     <h3>#{product.name}</h3>
-                    <div class="price">$#{product.price}</div>
+                    <div class="price">Rs. #{product.price}</div>
 
                     <div class="stock #{productController.isInStock(product.id) ? '' : 'out'}">
                         #{productController.isInStock(product.id)
-                                ? 'In Stock (' .concat(productController.getAvailableStock(product.id)).concat(' available)')
+                                ? 'In Stock ('.concat(productController.getAvailableStock(product.id)).concat(' available)')
                                 : 'Out of Stock'}
                     </div>
 
-                    <p style="font-size:13px;color:#666;margin:8px 0">#{product.description}</p>
-                    <div style="font-size:11px;color:#999">SKU: #{product.sku}</div>
+                    <p style="font-size:12px; color:#666; margin:8px 0; line-height:1.4">
+                        #{product.description.length() > 80
+                                ? product.description.substring(0, 80).concat('...')
+                                : product.description}
+                    </p>
+                    <div style="font-size:11px; color:#999">SKU: #{product.sku}</div>
 
-                    <h:form>
-                        <h:commandButton
-                                value="Add to Cart"
-                                action="#{cartController.addToCart(product.id)}"
-                                styleClass="btn-add"
-                                disabled="#{!productController.isInStock(product.id)}"/>
-                    </h:form>
+                    <h:panelGroup rendered="#{loginController.loggedIn}">
+                        <h:form>
+                            <h:commandButton
+                                    value="Add to Cart 🛒"
+                                    action="#{cartController.addToCart(product.id)}"
+                                    styleClass="btn-add"
+                                    disabled="#{!productController.isInStock(product.id)}"/>
+                        </h:form>
+                    </h:panelGroup>
+
+                    <h:panelGroup rendered="#{!loginController.loggedIn}">
+                        <h:form>
+                            <h:commandButton
+                                    value="Sign In to Buy"
+                                    action="#{loginController.requireLogin}"
+                                    styleClass="btn-login-prompt"/>
+                        </h:form>
+                    </h:panelGroup>
+
                 </div>
             </ui:repeat>
         </div>
 
         <h:panelGroup rendered="#{empty productController.products}">
-            <p style="text-align:center;color:#999;margin-top:40px">
+            <p style="text-align:center; color:#999; margin-top:40px">
                 No products found. Try a different search.
             </p>
         </h:panelGroup>

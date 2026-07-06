@@ -45,8 +45,8 @@
 
             <property name="eclipselink.jdbc.timezone" value="UTC"/>
 
-            <property name="eclipselink.target-database"          value="MySQL"/>
-            <property name="eclipselink.deploy-on-startup"        value="true"/>
+            <property name="eclipselink.target-database" value="MySQL"/>
+            <property name="eclipselink.deploy-on-startup" value="true"/>
         </properties>
     </persistence-unit>
 </persistence>

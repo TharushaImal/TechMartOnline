@@ -189,7 +189,6 @@
 
     <div class="container">
 
-        <!-- Refresh Button — no action needed, just reloads the page -->
         <div style="text-align:right; margin-bottom:15px">
             <h:form>
                 <h:commandButton value="Refresh Data"
@@ -197,9 +196,6 @@
             </h:form>
         </div>
 
-        <!-- =============================================
-             KPI CARDS
-        ============================================= -->
         <div class="kpi-grid">
 
             <div class="kpi-card green">
@@ -244,9 +240,6 @@
 
         </div>
 
-        <!-- =============================================
-             EJB + JMS METRICS
-        ============================================= -->
         <div class="two-col">
 
             <div class="section">
@@ -309,9 +302,6 @@
 
         </div>
 
-        <!-- =============================================
-             ASYNC + SLOW OPERATIONS
-        ============================================= -->
         <div class="two-col">
 
             <div class="section">
@@ -368,9 +358,6 @@
 
         </div>
 
-        <!-- =============================================
-             LOW STOCK ALERTS
-        ============================================= -->
         <div class="section">
             <h3>Low Stock Alerts (#{dashboardController.lowStockCount} items)</h3>
             <h:panelGroup rendered="#{empty dashboardController.lowStockItems}">
@@ -398,9 +385,6 @@
             </h:panelGroup>
         </div>
 
-        <!-- =============================================
-             PENDING ORDERS
-        ============================================= -->
         <div class="section">
             <h3>Pending Orders (#{dashboardController.pendingOrderCount})</h3>
             <h:panelGroup rendered="#{empty dashboardController.pendingOrders}">

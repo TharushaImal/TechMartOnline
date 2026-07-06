@@ -66,7 +66,7 @@ public class OrderItem implements Serializable {
         this.warehouse = warehouse;
         this.qty = qty;
         this.unitPrice = unitPrice;
-        // compute subtotal to ensure DB NOT NULL constraint satisfied
+
         if (unitPrice != null) {
             this.subtotal = unitPrice.multiply(java.math.BigDecimal.valueOf(qty));
         } else {

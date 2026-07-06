@@ -11,7 +11,7 @@ import java.util.List;
 @NamedQueries({
         @NamedQuery(
                 name  = "ShoppingSession.findActiveByUser",
-                query = "SELECT s FROM ShoppingSession s WHERE s.user.id = :userId AND s.status = 'ACTIVE'"
+                query = "SELECT s FROM ShoppingSession s WHERE s.user.id = :userId AND s.status = :status"
         ),
         @NamedQuery(
                 name  = "ShoppingSession.findByToken",
@@ -167,7 +167,6 @@ public class ShoppingSession implements Serializable {
 
     @Override
     public String toString() {
-        return "ShoppingSession{id=" + id + ", status=" + status
-                + ", user=" + (user != null ? user.getUsername() : "null") + "}";
+        return "ShoppingSession{id=" + id + ", status=" + status + "}";
     }
 }

@@ -2,10 +2,13 @@ package com.techmart.web.jsf;
 
 import com.techmart.ejb.OrderServiceBean;
 import com.techmart.ejb.ShoppingCartBean;
+import com.techmart.ejb.ShoppingCartBean.CartItemDTO;
 import com.techmart.entity.CartItem;
 import com.techmart.entity.Order;
 import jakarta.ejb.EJB;
 import jakarta.enterprise.context.SessionScoped;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 import jakarta.inject.Named;
 
 import java.io.Serializable;
@@ -30,6 +33,7 @@ public class CartController implements Serializable {
     public void initCart(Long userId) {
         try {
             cartBean.initializeCart(userId);
+            LOGGER.info("Cart initialized for userId: " + userId);
         } catch (Exception e) {
             LOGGER.severe("Cart init failed: " + e.getMessage());
         }
@@ -37,58 +41,86 @@ public class CartController implements Serializable {
 
 
     public String addToCart(Long productId) {
+        if (!cartBean.isInitialized()) {
+            addMessage("Please sign in to add items to your cart.");
+            return "/pages/login?faces-redirect=true";
+        }
         try {
             cartBean.addItem(productId, 1);
+            addInfo("Item added to cart!");
             return null;
         } catch (IllegalStateException e) {
-            LOGGER.warning("Add to cart failed: " + e.getMessage());
+            addMessage("Sorry, insufficient stock: " + e.getMessage());
+            return null;
+        }catch (Exception e) {
+            addMessage("Could not add item. Please try again.");
+            LOGGER.warning("addToCart failed: " + e.getMessage());
             return null;
         }
     }
 
     public String removeFromCart(Long productId) {
+        if (!cartBean.isInitialized()) {
+            return null;
+        }
         try {
             cartBean.removeItem(productId);
             return null;
         } catch (Exception e) {
-            LOGGER.warning("Remove from cart failed: " + e.getMessage());
+            LOGGER.warning("Could not remove item.");
             return null;
         }
     }
 
     public String updateQuantity(Long productId, int newQty) {
+        if (!cartBean.isInitialized()) {
+            return null;
+        }
         try {
             cartBean.updateItemQuantity(productId, newQty);
             return null;
         } catch (Exception e) {
-            LOGGER.warning("Update quantity failed: " + e.getMessage());
+//            LOGGER.warning("Update quantity failed: " + e.getMessage());
+            addMessage("Could not update quantity.");
             return null;
         }
     }
 
 
     public String checkout(Long shippingAddressId) {
+        if (!cartBean.isInitialized()) {
+            return "/pages/login?faces-redirect=true";
+        }
         try {
             Long sessionId = cartBean.getSessionId();
-            Order order    = orderService.placeOrder(sessionId, shippingAddressId);
+            orderService.placeOrder(sessionId, shippingAddressId);
             cartBean.checkoutComplete();
+            return "/pages/orderConfirmation?faces-redirect=true";
 
-            LOGGER.info("Checkout complete — order: " + order.getId());
-            return "orderConfirmation?faces-redirect=true&orderId=" + order.getId();
-
-        } catch (IllegalStateException e) {
-            LOGGER.warning("Checkout failed: " + e.getMessage());
+        } catch (Exception e) {
+            addMessage("Checkout failed: " + e.getMessage());
+            LOGGER.severe("Checkout error: " + e.getMessage());
             return null;
         }
     }
 
     public String clearCart() {
-        cartBean.clearCart();
+        if (!cartBean.isInitialized()) {
+            return null;
+        }
+        try {
+            cartBean.clearCart();
+        } catch (Exception e) {
+            LOGGER.warning("clearCart failed: " + e.getMessage());
+        }
         return null;
     }
 
-    public List<CartItem> getCartItems() {
+    public List<CartItemDTO> getCartItems() {
         try {
+            if (!cartBean.isInitialized()) {
+                return List.of();
+            }
             return cartBean.getCartItems();
         } catch (Exception e) {
             return List.of();
@@ -97,6 +129,9 @@ public class CartController implements Serializable {
 
     public BigDecimal getCartTotal() {
         try {
+            if (!cartBean.isInitialized()) {
+                return BigDecimal.ZERO;
+            }
             return cartBean.getCartTotal();
         } catch (Exception e) {
             return BigDecimal.ZERO;
@@ -105,6 +140,9 @@ public class CartController implements Serializable {
 
     public int getItemCount() {
         try {
+            if (!cartBean.isInitialized()) {
+                return 0;
+            }
             return cartBean.getItemCount();
         } catch (Exception e) {
             return 0;
@@ -113,9 +151,20 @@ public class CartController implements Serializable {
 
     public boolean isCartEmpty() {
         try {
+            if (!cartBean.isInitialized()) {
+                return true;
+            }
             return cartBean.isEmpty();
         } catch (Exception e) {
             return true;
         }
+    }
+
+    private void addMessage(String msg) {
+        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, msg, null));
+    }
+
+    private void addInfo(String msg) {
+        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, msg, null));
     }
 }
